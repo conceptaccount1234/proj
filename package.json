@@ -1,0 +1,8 @@
+{
+  "name": "@proofofconceptnpm/nnk-tp-canary",
+  "version": "0.0.1",
+  "description": "Content-leak study canary for npm trusted-publishing name-reuse test (self-owned).",
+  "main": "index.js",
+  "license": "MIT",
+  "private": false
+}

@@ -1,0 +1,14 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nnk-tp-canary-poc"          # PyPI names are GLOBAL — change if taken, then tell me
+version = "0.0.2"
+description = "Content-leak study canary for PyPI trusted-publishing name-reuse test (self-owned)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nnk_tp_canary"]    # module dir differs from the normalized project name

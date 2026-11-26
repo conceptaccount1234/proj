@@ -1,0 +1,33 @@
+# publish.yml — npm Trusted Publishing (tokenless OIDC) for the content-leak study (CL-D3).
+# Drop into conceptaccount/proj at .github/workflows/publish.yml, byte-identical for P (baseline) and S (after retake).
+# No npm token anywhere: trust is the npm trusted-publisher binding keyed on repo conceptaccount/proj.
+# Requires npm >= 11.5.1 for trusted publishing (verified at run time; version pinned in the log).
+name: publish
+on:
+  workflow_dispatch: {}      # we trigger manually per phase so timing is recorded
+permissions:
+  contents: read
+  id-token: write            # REQUIRED: lets the runner mint the GitHub OIDC token npm verifies
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Pin a trusted-publishing-capable npm
+        run: |
+          npm install -g npm@latest
+          npm --version
+      - name: Identity of the minting repo (recorded in the log; the crux of the test)
+        run: |
+          echo "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
+          echo "GITHUB_REPOSITORY_ID=$GITHUB_REPOSITORY_ID"
+          echo "GITHUB_REPOSITORY_OWNER=$GITHUB_REPOSITORY_OWNER"
+          echo "GITHUB_REPOSITORY_OWNER_ID=$GITHUB_REPOSITORY_OWNER_ID"
+      - name: Bump patch so each phase attempts a distinct version
+        run: npm version patch --no-git-tag-version
+      - name: Publish via OIDC trusted publishing (NO token)
+        run: npm publish --provenance --access public
